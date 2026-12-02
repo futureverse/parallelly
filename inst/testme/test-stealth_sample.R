@@ -40,4 +40,62 @@ stealth_sample(1:10, size = 5)
 oseed_after <- .GlobalEnv$.Random.seed
 stopifnot(identical(oseed_before, oseed_after))
 
+# 6. Without a pre-existing .Random.seed
+if (".Random.seed" %in% ls(envir = .GlobalEnv, all.names = TRUE)) {
+  rm(list = ".Random.seed", envir = .GlobalEnv, inherits = FALSE)
+}
+stopifnot(!(".Random.seed" %in% ls(envir = .GlobalEnv, all.names = TRUE)))
+s_no_seed <- stealth_sample(1:10, size = 2L)
+stopifnot(length(s_no_seed) == 2L, all(s_no_seed %in% 1:10))
+stopifnot(!(".Random.seed" %in% ls(envir = .GlobalEnv, all.names = TRUE)))
+
 message("parallelly:::stealth_sample() ... done")
+
+
+stealth_sample.int <- parallelly:::stealth_sample.int
+
+message("parallelly:::stealth_sample.int() ...")
+
+# 1. size = 0L case
+stopifnot(identical(stealth_sample.int(10L, size = 0L), integer(0L)))
+
+# 2. n == 1L case
+stopifnot(identical(stealth_sample.int(1L, size = 1L), 1L))
+stopifnot(identical(stealth_sample.int(1L, size = 3L, replace = TRUE), rep(1L, times = 3L)))
+
+# 3. Error case: n == 1L, replace = FALSE, size > 1L
+res <- tryCatch({
+  stealth_sample.int(1L, size = 3L, replace = FALSE)
+}, error = function(e) e)
+stopifnot(inherits(res, "simpleError"), grepl("Cannot take a sample", res$message))
+
+# 4. Preserves .Random.seed and samples from 1:n
+set.seed(42L)
+seed0 <- .GlobalEnv[[".Random.seed"]]
+
+x <- stealth_sample.int(10L)
+stopifnot(length(x) == 10L, !anyDuplicated(x), all(sort(x) == 1:10))
+stopifnot(identical(.GlobalEnv[[".Random.seed"]], seed0))
+
+x <- stealth_sample.int(10L, size = 3L)
+stopifnot(length(x) == 3L, all(x %in% 1:10))
+stopifnot(identical(.GlobalEnv[[".Random.seed"]], seed0))
+
+x <- stealth_sample.int(3L, size = 10L, replace = TRUE)
+stopifnot(length(x) == 10L, all(x %in% 1:3))
+stopifnot(identical(.GlobalEnv[[".Random.seed"]], seed0))
+
+x <- replicate(5L, stealth_sample.int(.Machine[["integer.max"]], size = 1L))
+stopifnot(length(x) == 5L, all(x >= 1L), all(x <= .Machine[["integer.max"]]), !all(x == .Machine[["integer.max"]]))
+stopifnot(identical(.GlobalEnv[[".Random.seed"]], seed0))
+
+# 5. Without a pre-existing .Random.seed
+if (".Random.seed" %in% ls(envir = .GlobalEnv, all.names = TRUE)) {
+  rm(list = ".Random.seed", envir = .GlobalEnv, inherits = FALSE)
+}
+stopifnot(!(".Random.seed" %in% ls(envir = .GlobalEnv, all.names = TRUE)))
+x <- stealth_sample.int(10L, size = 2L)
+stopifnot(length(x) == 2L, all(x %in% 1:10))
+stopifnot(!(".Random.seed" %in% ls(envir = .GlobalEnv, all.names = TRUE)))
+
+message("parallelly:::stealth_sample.int() ... done")
