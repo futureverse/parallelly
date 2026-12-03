@@ -174,14 +174,83 @@ assert_system_is_supported <- local({
   }
 })
 
+## Below are CRAN packages that are known to call future::availableCores(),
+## future::availableWorkers(), future::makeClusterPSOCK(), or
+## future::supportsMulticore() in their package code. When 'R CMD check' is
+## run on a newer version of one of these packages, such calls produce a
+## defunct error in order to force use of 'parallelly' versions.
+##
+## IMPORTANT: Refresh the versions from tools::CRAN_package_db() right
+## before submitting 'parallelly' to CRAN.  If a package listed here has
+## been released with a newer version that still calls future::<fcn>(),
+## it would produce an error in its CRAN checks and in the reverse-
+## dependency checks of 'parallelly'.
+##
+## Last updated: 2026-12-02
+future_reexport_known_packages <- c(
+  ## future::availableCores()
+  ARPALData              = "2.0.1",
+  BatchGetSymbols        = "2.6.4",
+  blavaan                = "0.6-1",
+  deseats                = "1.1.3",
+  elevatr                = "0.99.1",
+  esemifar               = "2.0.2",
+  fEGarch                = "1.0.7",
+  genBaRcode             = "1.2.8",
+  gloBFPr                = "2.0.0",
+  heterogen              = "1.2.33",
+  highMLR                = "1.0.1",
+  LipidMS                = "3.1.3",
+  LLMR                   = "0.9.0",
+  metaGE                 = "1.2.2",
+  nflseedR               = "2.0.2",
+  POMADE                 = "0.2.1",
+  R4GoodPersonalFinances = "1.2.0",
+  readsdr                = "0.3.0",
+  SemNetCleaner          = "2.0.0",
+  skpr                   = "1.9.2",
+  SmoothPLS              = "0.1.5",
+  smoots                 = "1.1.5",
+  startR                 = "3.0.0",
+  TriDimRegression       = "1.0.3",
+  VIM                    = "7.3.1",
+  xpect                  = "1.2",
+  ## future::makeClusterPSOCK()
+  eatRep                 = "0.15.3",
+  ## future::supportsMulticore()
+  BayesFBHborrow         = "2.0.22",
+  GeoModels              = "2.3.0",
+  LandComp               = "0.0.5",
+  polarisR               = "0.1.4",
+  WMAP                   = "1.3.2"
+)
+
+## Returns the name of the package calling future::<fcn>(), if that is a
+## package in 'known' that is currently being checked by 'R CMD check' and
+## whose version is newer than the one in 'known'.  Otherwise, NULL.
+future_reexport_defunct_package <- function(envir, known = future_reexport_known_packages) {
+  pkg <- Sys.getenv("_R_CHECK_PACKAGE_NAME_", "")
+  if (!nzchar(pkg)) return(NULL)
+  if (!is.element(pkg, names(known))) return(NULL)
+  last <- known[[pkg]]
+  ns <- topenv(envir)
+  if (!isNamespace(ns)) return(NULL)
+  if (!identical(getNamespaceName(ns)[[1]], pkg)) return(NULL)
+  version <- getNamespaceVersion(ns)[[1]]
+  if (package_version(version) <= package_version(last)) return(NULL)
+  structure(pkg, version = version, last = last)
+}
+
 warn_future_reexport_deprecation <- local({
   already_warned <- new.env(parent = emptyenv())
   
   function(name) {
     action <- getOption2(sprintf("parallelly.future.reexports.%s", name), NULL)
     if (is.null(action)) {
-      action <- getOption2("parallelly.future.reexports", "deprecated")
+      action <- getOption2("parallelly.future.reexports", NULL)
     }
+    explicit <- !is.null(action)
+    if (!explicit) action <- "deprecated"
     action <- match.arg(action, choices = c("deprecated", "defunct", "ignore"))
     if (action == "ignore") return()
   
@@ -191,6 +260,16 @@ warn_future_reexport_deprecation <- local({
       if (is.symbol(env[[1]]) && as.character(env[[1]]) %in% c("::", ":::") &&
           is.symbol(env[[2]]) && as.character(env[[2]]) == "future") {
         msg <- sprintf("future::%s() is deprecated. Please use the identical parallelly::%s() instead", name, name)
+
+        ## Escalate to defunct for known packages, if a newer version than
+        ## the one on CRAN is checked, unless an option is set explicitly
+        if (!explicit) {
+          defunct_pkg <- future_reexport_defunct_package(parent.frame(2L))
+          if (!is.null(defunct_pkg)) {
+            action <- "defunct"
+            msg <- sprintf("future::%s() is defunct in %s %s, which is newer than %s %s on CRAN. Please use the identical parallelly::%s() instead", name, sQuote(defunct_pkg), attr(defunct_pkg, "version"), sQuote(defunct_pkg), attr(defunct_pkg, "last"), name)
+          }
+        }
         
         calls <- sys.calls()
         ## Drop the current warn_future_reexport_deprecation() call

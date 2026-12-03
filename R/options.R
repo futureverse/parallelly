@@ -141,7 +141,7 @@
 #' \env{R_PARALLELLY_AVAILABLECORES_FALLBACK=1}.
 #'
 #' \describe{
-#'  \item{`parallelly.future.reexports`:}{(character string) Controls whether a deprecation warning should be produced when `future::availableCores()`, `future::availableWorkers()`, `future::makeClusterPSOCK()`, or `future::supportsMulticore()` are called. If `"deprecated"` (default), a warning is produced. If `"defunct"`, an error is produced. If `"ignore"`, no warning or error is produced.}
+#'  \item{`parallelly.future.reexports`:}{(character string) Controls whether a deprecation warning should be produced when `future::availableCores()`, `future::availableWorkers()`, `future::makeClusterPSOCK()`, or `future::supportsMulticore()` are called. If `"deprecated"` (default), a warning is produced. If `"defunct"`, an error is produced. If `"ignore"`, no warning or error is produced. If not set, a warning is produced, except when `R CMD check` is run on a newer version of a CRAN package that is known to call any of these functions; then an error is produced, so that the problem is fixed before the next release.}
 #' }
 #'
 #'

@@ -1,5 +1,5 @@
 Package: parallelly
-Version: 1.50.0-9002
+Version: 1.50.0-9003
 Title: Enhancing the 'parallel' Package
 Depends:
     R (>= 3.3.0)
