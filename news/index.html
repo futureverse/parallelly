@@ -13,7 +13,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">parallelly</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.50.0-9001</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.50.0-9003</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -84,6 +84,10 @@
 <h3 id="bug-fixes-development-version">Bug Fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-development-version"></a></h3>
 <ul><li>
 <code><a href="../reference/isNodeAlive.html">isNodeAlive()</a></code> now reports zombie processes on Linux as not alive. This scenario happens on R-universe, which tests the package in a Linux container.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="deprecated-and-defunct-development-version">Deprecated and Defunct<a class="anchor" aria-label="anchor" href="#deprecated-and-defunct-development-version"></a></h3>
+<ul><li>Calling <code><a href="https://parallelly.futureverse.org/reference/availableCores.html">future::availableCores()</a></code>, <code><a href="https://parallelly.futureverse.org/reference/availableWorkers.html">future::availableWorkers()</a></code>, <code><a href="https://parallelly.futureverse.org/reference/makeClusterPSOCK.html">future::makeClusterPSOCK()</a></code>, or <code><a href="https://parallelly.futureverse.org/reference/supportsMulticore.html">future::supportsMulticore()</a></code> now produces a defunct error, instead of a deprecation warning, when <code>R CMD check</code> is run on a newer version of a CRAN package that is known to call them. The current CRAN versions of those packages still only produce a deprecation warning. This prevents a new version from being released before such calls have been replaced with the identical <strong>parallelly</strong> functions.</li>
 </ul></div>
 </div>
     <div class="section level2">

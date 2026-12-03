@@ -53,11 +53,11 @@ str(y)
 
 pid <- Sys.getpid()
 print(pid)
-#> [1] 1306708
+#> [1] 2121349
 y <- clusterEvalQ(cl, Sys.getpid())
 str(y)
 #> List of 1
-#>  $ : int 1306708
+#>  $ : int 2121349
 
 abc <- 3.14
 y <- clusterEvalQ(cl, { abc <- 42; abc })

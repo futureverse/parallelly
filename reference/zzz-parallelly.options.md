@@ -290,7 +290,10 @@ variable `R_FUTURE_AVAILABLECORES_FALLBACK=1` is the same as setting
   [`future::supportsMulticore()`](https://parallelly.futureverse.org/reference/supportsMulticore.html)
   are called. If `"deprecated"` (default), a warning is produced. If
   `"defunct"`, an error is produced. If `"ignore"`, no warning or error
-  is produced.
+  is produced. If not set, a warning is produced, except when
+  `R CMD check` is run on a newer version of a CRAN package that is
+  known to call any of these functions; then an error is produced, so
+  that the problem is fixed before the next release.
 
 ## See also
 
