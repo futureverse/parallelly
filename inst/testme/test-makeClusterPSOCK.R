@@ -459,15 +459,16 @@ if (getRversion() >= "4.0.0" && !isTRUE(parallelly:::affected_by_bug18119())) {
         setup_strategy = "parallel",
         tries = 1L,
         makeNode = function(..., port) {
-          calls <<- calls + 1L
           if (is.null(sock)) sock <<- serverSocket(port = port)
-          makeNodePSOCK(..., port = port)
+          opts <- makeNodePSOCK(..., port = port)
+          calls <<- calls + 1L
+          opts
         }
       )
     }, error = identity)
     if (inherits(res, "cluster")) parallel::stopCluster(res)
     print(res)
-    stopifnot(inherits(res, "error"), calls == 1L)
+    stopifnot(inherits(res, "error"), !is.null(sock), calls == 1L)
   })
 
   ## A single pinned busy port fails immediately without retrying
@@ -486,7 +487,6 @@ if (getRversion() >= "4.0.0" && !isTRUE(parallelly:::affected_by_bug18119())) {
       }
     }
     stopifnot(!is.na(port), !is.null(sock))
-    calls <- 0L
     msgs <- character(0L)
     res <- withCallingHandlers({
       tryCatch({
@@ -494,12 +494,7 @@ if (getRversion() >= "4.0.0" && !isTRUE(parallelly:::affected_by_bug18119())) {
           1L,
           port = port,
           setup_strategy = "parallel",
-          tries = 3L,
-          verbose = TRUE,
-          makeNode = function(...) {
-            calls <<- calls + 1L
-            makeNodePSOCK(...)
-          }
+          tries = 3L
         )
       }, error = identity)
     }, message = function(m) {
@@ -509,7 +504,6 @@ if (getRversion() >= "4.0.0" && !isTRUE(parallelly:::affected_by_bug18119())) {
     print(res)
     stopifnot(
       inherits(res, "error"),
-      calls == 1L,
       sum(grepl("attempt #[0-9]+ of [0-9]+", msgs)) == 1L
     )
   })

@@ -264,16 +264,20 @@ makeClusterPSOCK <- function(workers, makeNode = makeNodePSOCK, port = c("auto",
   }
   
   n <- length(workers)
-  nodeOptions <- vector("list", length = n)
-  if (verbose) mdebugf("%sGetting setup options for %d cluster nodes ...", verbose_prefix, n)
-  for (ii in seq_len(n)) {
-    if (verbose) mdebugf("%sNode #%d of %d ...", verbose_prefix, ii, n)
-    user_ii <- user[ii]
-    if (!is.null(user_ii) && user_ii == "*") user_ii <- NULL
-    options <- makeNode(workers[[ii]], port = port, user = user_ii, ..., rank = ii, action = "options", verbose = verbose)
-    stop_if_not(inherits(options, "makeNodePSOCKOptions"))
-    nodeOptions[[ii]] <- options
+  get_node_options <- function(port, ...) {
+    nodeOptions <- vector("list", length = n)
+    for (ii in seq_len(n)) {
+      if (verbose) mdebugf("%sNode #%d of %d ...", verbose_prefix, ii, n)
+      user_ii <- user[ii]
+      if (!is.null(user_ii) && user_ii == "*") user_ii <- NULL
+      options <- makeNode(workers[[ii]], port = port, user = user_ii, ..., rank = ii, action = "options", verbose = verbose)
+      stop_if_not(inherits(options, "makeNodePSOCKOptions"))
+      nodeOptions[[ii]] <- options
+    }
+    nodeOptions
   }
+  if (verbose) mdebugf("%sGetting setup options for %d cluster nodes ...", verbose_prefix, n)
+  nodeOptions <- get_node_options(port, ...)
   if (verbose) mdebugf("%sGetting setup options for %d cluster nodes ... done", verbose_prefix, n)
 
   ## Is a 'parallel' setup strategy requested and possible?
@@ -362,10 +366,6 @@ makeClusterPSOCK <- function(workers, makeNode = makeNodePSOCK, port = c("auto",
       mstr(options)
     }
     port <- options[["port"]]
-    connectTimeout <- options[["connectTimeout"]]
-    timeout <- options[["timeout"]]
-    useXDR <- options[["useXDR"]]
-    nodeClass <- c("RichSOCKnode", if(useXDR) "SOCKnode" else "SOCK0node")
 
     ## FIXME: Add argument, option, environment variable for this
 
@@ -399,21 +399,18 @@ makeClusterPSOCK <- function(workers, makeNode = makeNodePSOCK, port = c("auto",
         mdebugf("%sGetting setup options for %d cluster nodes on port %d ...",
                 verbose_prefix, n, port)
       }
-      for (ii in seq_len(n)) {
-        if (verbose) mdebugf("%sNode #%d of %d ...", verbose_prefix, ii, n)
-        user_ii <- user[ii]
-        if (!is.null(user_ii) && user_ii == "*") user_ii <- NULL
-        options <- makeNode(workers[[ii]], port = port, user = user_ii, ...,
-                            rank = ii, action = "options", verbose = verbose)
-        stop_if_not(inherits(options, "makeNodePSOCKOptions"))
-        nodeOptions[[ii]] <- options
-      }
+      nodeOptions <- get_node_options(port, ...)
       if (verbose) {
         mdebugf("%sGetting setup options for %d cluster nodes on port %d ... done",
                 verbose_prefix, n, port)
       }
       options <- nodeOptions[[1]]
     }
+
+    connectTimeout <- options[["connectTimeout"]]
+    timeout <- options[["timeout"]]
+    useXDR <- options[["useXDR"]]
+    nodeClass <- c("RichSOCKnode", if(useXDR) "SOCKnode" else "SOCK0node")
 
     ## Give nodes their own 'cmd' and 'pidfile'
     cmds <- vapply(nodeOptions, FUN = function(o) o[["cmd"]], FUN.VALUE = NA_character_)
