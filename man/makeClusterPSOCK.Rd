@@ -88,7 +88,9 @@ garbage collected, unless already stopped.  See also \code{\link[=autoStopCluste
 with \code{makeNode()} and the delay (in seconds) in-between attempts.
 If argument \code{port} specifies more than one port, e.g. \code{port = "random"}
 then a random port will be drawn and validated at most \code{tries} times.
-Arguments \code{tries} and \code{delay} are used only when
+When \code{setup_strategy == "parallel"}, \code{tries} is the maximum number of
+attempts to open the server socket with \code{serverSocket()} (retrying with a
+new available port on failure), whereas \code{delay} is used only when
 \code{setup_strategy == "sequential"}.}
 
 \item{validate}{If TRUE (default), after the nodes have been created,
