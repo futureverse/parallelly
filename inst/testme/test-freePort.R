@@ -109,8 +109,9 @@ free <- isPortFree(1024)
 message("TCP port 1024 is free: ", free)
 stopifnot(is.logical(free), length(free) == 1L, !is.na(free))
 
-# Probing an occupied port returns FALSE and does not leak file descriptors
-if (getRversion() >= "4.0.0") local({
+# Probing an occupied port does not leak file descriptors
+# (Linux only, because it requires /proc/self/fd)
+if (getRversion() >= "4.0.0" && .Platform[["OS.type"]] == "unix" && dir.exists(fd_dir <- "/proc/self/fd")) local({
   sock <- NULL
   port <- NA_integer_
   on.exit(if (!is.null(sock)) close(sock))
@@ -125,15 +126,13 @@ if (getRversion() >= "4.0.0") local({
     }
   }
   stopifnot(!is.na(port), !is.null(sock))
-  fd_dir <- "/proc/self/fd"
-  fds_before <- if (dir.exists(fd_dir)) length(list.files(fd_dir)) else NA_integer_
+  fds_before <- length(list.files(fd_dir))
+  stopifnot(fds_before > 0L)
   for (kk in 1:5) {
     stopifnot(!isPortFree(port))
   }
-  if (!is.na(fds_before) && fds_before > 0L) {
-    fds_after <- length(list.files(fd_dir))
-    stopifnot(fds_after == fds_before)
-  }
+  fds_after <- length(list.files(fd_dir))
+  stopifnot(fds_after == fds_before)
 })
 
 # Fake port availability
