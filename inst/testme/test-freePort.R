@@ -109,6 +109,33 @@ free <- isPortFree(1024)
 message("TCP port 1024 is free: ", free)
 stopifnot(is.logical(free), length(free) == 1L, !is.na(free))
 
+# Probing an occupied port returns FALSE and does not leak file descriptors
+if (getRversion() >= "4.0.0") local({
+  sock <- NULL
+  port <- NA_integer_
+  on.exit(if (!is.null(sock)) close(sock))
+  for (kk in 1:5) {
+    candidate <- freePort(default = NA_integer_)
+    if (is.na(candidate)) break
+    s <- tryCatch(serverSocket(port = candidate), error = function(e) NULL)
+    if (!is.null(s)) {
+      sock <- s
+      port <- candidate
+      break
+    }
+  }
+  stopifnot(!is.na(port), !is.null(sock))
+  fd_dir <- "/proc/self/fd"
+  fds_before <- if (dir.exists(fd_dir)) length(list.files(fd_dir)) else NA_integer_
+  for (kk in 1:5) {
+    stopifnot(!isPortFree(port))
+  }
+  if (!is.na(fds_before) && fds_before > 0L) {
+    fds_after <- length(list.files(fd_dir))
+    stopifnot(fds_after == fds_before)
+  }
+})
+
 # Fake port availability
 Sys.setenv("_R_PARALLELLY_CHECK_AVAILABLE_PORTS_" = "any")
 free <- isPortFree(1)
