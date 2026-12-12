@@ -41,22 +41,19 @@ static int test_tcp_port(int port) {
   int enable = 1;
   if (setsockopt(listenfd, SOL_SOCKET, SO_REUSEADDR, &enable, sizeof(int)) < 0) {
     res = 20;
-    goto cleanup;
   }
 #endif
 
   // Bind the socket to the specific TCP port
-  if (bind(listenfd, (struct sockaddr*)&serv_addr, sizeof(serv_addr)) < 0) {
+  if (res == 0 && bind(listenfd, (struct sockaddr*)&serv_addr, sizeof(serv_addr)) < 0) {
     res = 30;
-    goto cleanup;
   }
 
-  if (listen(listenfd, 0) < 0) {
+  if (res == 0 && listen(listenfd, 0) < 0) {
     res = 40;
-    goto cleanup;
   }
 
-cleanup:
+  // Always close the socket, also on errors, to avoid leaking the file descriptor
 #ifdef _WIN32
   closesocket(listenfd);
 #else
