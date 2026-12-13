@@ -13,7 +13,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">parallelly</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.50.0-9004</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.50.0-9005</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -84,6 +84,7 @@
 <h3 id="bug-fixes-development-version">Bug Fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-development-version"></a></h3>
 <ul><li><p>The finalizer of an automatically stopped cluster (<code><a href="../reference/autoStopCluster.html">autoStopCluster()</a></code> and <code>makeClusterPSOCK(..., autoStop = TRUE)</code>) could stop already stopped cluster nodes as well as close unrelated connections opened afterward.</p></li>
 <li><p><code><a href="../reference/isNodeAlive.html">isNodeAlive()</a></code> now reports zombie processes on Linux as not alive. This scenario happens on R-universe, which tests the package in a Linux container.</p></li>
+<li><p><code>isPortFree()</code> and <code><a href="../reference/freePort.html">freePort()</a></code> no longer leak a file descriptor each time they probe a port that is in use.</p></li>
 </ul></div>
 <div class="section level3">
 <h3 id="deprecated-and-defunct-development-version">Deprecated and Defunct<a class="anchor" aria-label="anchor" href="#deprecated-and-defunct-development-version"></a></h3>

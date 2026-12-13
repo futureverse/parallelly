@@ -14,6 +14,11 @@
   now reports zombie processes on Linux as not alive. This scenario
   happens on R-universe, which tests the package in a Linux container.
 
+- `isPortFree()` and
+  [`freePort()`](https://parallelly.futureverse.org/reference/freePort.md)
+  no longer leak a file descriptor each time they probe a port that is
+  in use.
+
 ### Deprecated and Defunct
 
 - Calling
