@@ -46,10 +46,10 @@ An positive integer with attributes `loadavg` (named numeric),
 ``` r
 free <- freeCores()
 print(free)
-#> [1] 6
+#> [1] 5
 #> attr(,"loadavg")
 #>  1min  5min 15min 
-#>  1.26  0.94  0.85 
+#>  1.07  1.34  1.22 
 #> attr(,"maxCores")
 #> system 
 #>      8 
