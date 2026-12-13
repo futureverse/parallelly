@@ -103,13 +103,13 @@ The first directory is the personal package library.
 
 It might be that Wine produces warnings like:
 
-```
+```plain
 0128:fixme:font:find_matching_face Untranslated charset 255
 ```
 
 and R for Windows produces a warning on:
 
-```
+```plain
 During startup - Warning message:
 Using locale code page other than 65001 ("UTF-8") may cause problems.
 ```

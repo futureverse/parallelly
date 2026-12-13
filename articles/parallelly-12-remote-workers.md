@@ -223,7 +223,7 @@ To configure SSH to use port 2201 and username `alice` whenever
 connecting to `n1.remote.org`, the `~/.ssh/config` file should contain
 the following entry:
 
-```
+```plain
 Host n1.remote.org
   User alice
   Port 2201
@@ -246,7 +246,7 @@ cl <- makeClusterPSOCK("n1.remote.org")
 
 To achieve the same for other machines, add another entry for them, e.g.
 
-```
+```plain
 Host n1.remote.org
   User alice
   Port 2201
@@ -263,7 +263,7 @@ When hosts on the same system share the same setting, one can use
 globbing to configure them the same way. For instance, the above can be
 shorted to:
 
-```
+```plain
 Host n?.remote.org
   User alice
   Port 2201
@@ -482,7 +482,7 @@ parallel workers on `secret1.remote.org`, use:
 A more convenient solution is to configure the jumphost in
 `~/.ssh/config`, as in:
 
-```
+```plain
 Host *.remote.org
   User alice
 

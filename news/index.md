@@ -4,6 +4,12 @@
 
 ### Bug Fixes
 
+- The finalizer of an automatically stopped cluster
+  ([`autoStopCluster()`](https://parallelly.futureverse.org/reference/autoStopCluster.md)
+  and `makeClusterPSOCK(..., autoStop = TRUE)`) could stop already
+  stopped cluster nodes as well as close unrelated connections opened
+  afterward.
+
 - [`isNodeAlive()`](https://parallelly.futureverse.org/reference/isNodeAlive.md)
   now reports zombie processes on Linux as not alive. This scenario
   happens on R-universe, which tests the package in a Linux container.
