@@ -2,6 +2,11 @@
 
 ## Bug Fixes
 
+ * The finalizer of an automatically stopped cluster
+   (`autoStopCluster()` and `makeClusterPSOCK(..., autoStop = TRUE)`)
+   could stop already stopped cluster nodes as well as close unrelated
+   connections opened afterward.
+
  * `isNodeAlive()` now reports zombie processes on Linux as not alive.
    This scenario happens on R-universe, which tests the package in a
    Linux container.
