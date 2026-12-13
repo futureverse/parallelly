@@ -397,4 +397,116 @@ if (getRversion() >= "4.0.0") {
   stopifnot(length(setdiff(pidfiles_after, pidfiles_before)) == 0L)
 }
 
+
+## https://github.com/futureverse/parallelly/issues/150
+if (getRversion() >= "4.0.0" && !isTRUE(parallelly:::affected_by_bug18119())) {
+  message("- makeClusterPSOCK() - retry serverSocket() on port collision")
+
+  ## Retry with a new port when the initially probed port is claimed between
+  ## freePort() and serverSocket(), rebuilding options for all nodes
+  local({
+    sock <- NULL
+    cl <- NULL
+    on.exit({
+      if (!is.null(cl)) parallel::stopCluster(cl)
+      if (!is.null(sock)) close(sock)
+    })
+    blocked_port <- NA_integer_
+    seen_ports <- integer(0L)
+    pidfiles_before <- list.files(tempdir(), pattern = "[.]pid$", full.names = TRUE)
+    cl <- makeClusterPSOCK(
+      2L,
+      port = "random",
+      setup_strategy = "parallel",
+      tries = 3L,
+      makeNode = function(..., port) {
+        seen_ports <<- c(seen_ports, port)
+        if (is.na(blocked_port)) {
+          blocked_port <<- port
+          sock <<- serverSocket(port = port)
+        }
+        makeNodePSOCK(..., port = port)
+      }
+    )
+    print(cl)
+    stopifnot(
+      inherits(cl, "cluster"),
+      length(cl) == 2L,
+      length(seen_ports) == 4L,
+      all(seen_ports[1:2] == blocked_port),
+      seen_ports[3] != blocked_port,
+      seen_ports[3] == seen_ports[4],
+      attr(cl[[1]], "options")[["port"]] == seen_ports[3],
+      attr(cl[[2]], "options")[["port"]] == seen_ports[3]
+    )
+    pids <- unlist(parallel::clusterEvalQ(cl, Sys.getpid()), use.names = FALSE)
+    stopifnot(is.integer(pids), length(unique(pids)) == 2L)
+    parallel::stopCluster(cl)
+    cl <- NULL
+    pidfiles_after <- list.files(tempdir(), pattern = "[.]pid$", full.names = TRUE)
+    stopifnot(length(setdiff(pidfiles_after, pidfiles_before)) == 0L)
+  })
+
+  ## Do not retry when tries = 1L
+  local({
+    sock <- NULL
+    on.exit(if (!is.null(sock)) close(sock))
+    calls <- 0L
+    res <- tryCatch({
+      makeClusterPSOCK(
+        1L,
+        port = "random",
+        setup_strategy = "parallel",
+        tries = 1L,
+        makeNode = function(..., port) {
+          if (is.null(sock)) sock <<- serverSocket(port = port)
+          opts <- makeNodePSOCK(..., port = port)
+          calls <<- calls + 1L
+          opts
+        }
+      )
+    }, error = identity)
+    if (inherits(res, "cluster")) parallel::stopCluster(res)
+    print(res)
+    stopifnot(inherits(res, "error"), !is.null(sock), calls == 1L)
+  })
+
+  ## A single pinned busy port fails immediately without retrying
+  local({
+    sock <- NULL
+    port <- NA_integer_
+    on.exit(if (!is.null(sock)) close(sock))
+    for (kk in 1:5) {
+      candidate <- freePort("random", default = NA_integer_)
+      if (is.na(candidate)) break
+      s <- tryCatch(serverSocket(port = candidate), error = function(e) NULL)
+      if (!is.null(s)) {
+        sock <- s
+        port <- candidate
+        break
+      }
+    }
+    stopifnot(!is.na(port), !is.null(sock))
+    msgs <- character(0L)
+    res <- withCallingHandlers({
+      tryCatch({
+        makeClusterPSOCK(
+          1L,
+          port = port,
+          setup_strategy = "parallel",
+          tries = 3L
+        )
+      }, error = identity)
+    }, message = function(m) {
+      msgs <<- c(msgs, conditionMessage(m))
+    })
+    if (inherits(res, "cluster")) parallel::stopCluster(res)
+    print(res)
+    stopifnot(
+      inherits(res, "error"),
+      sum(grepl("attempt #[0-9]+ of [0-9]+", msgs)) == 1L
+    )
+  })
+}
+
 message("*** makeClusterPSOCK() ... DONE")

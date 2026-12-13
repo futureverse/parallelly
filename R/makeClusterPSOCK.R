@@ -47,7 +47,9 @@
 #' with `makeNode()` and the delay (in seconds) in-between attempts.
 #' If argument `port` specifies more than one port, e.g. `port = "random"`
 #' then a random port will be drawn and validated at most `tries` times.
-#' Arguments `tries` and `delay` are used only when
+#' When `setup_strategy == "parallel"`, `tries` is the maximum number of
+#' attempts to open the server socket with `serverSocket()` (retrying with a
+#' new available port on failure), whereas `delay` is used only when
 #' `setup_strategy == "sequential"`.
 #'
 #' @param validate If TRUE (default), after the nodes have been created,
@@ -262,16 +264,20 @@ makeClusterPSOCK <- function(workers, makeNode = makeNodePSOCK, port = c("auto",
   }
   
   n <- length(workers)
-  nodeOptions <- vector("list", length = n)
-  if (verbose) mdebugf("%sGetting setup options for %d cluster nodes ...", verbose_prefix, n)
-  for (ii in seq_len(n)) {
-    if (verbose) mdebugf("%sNode #%d of %d ...", verbose_prefix, ii, n)
-    user_ii <- user[ii]
-    if (!is.null(user_ii) && user_ii == "*") user_ii <- NULL
-    options <- makeNode(workers[[ii]], port = port, user = user_ii, ..., rank = ii, action = "options", verbose = verbose)
-    stop_if_not(inherits(options, "makeNodePSOCKOptions"))
-    nodeOptions[[ii]] <- options
+  get_node_options <- function(port, ...) {
+    nodeOptions <- vector("list", length = n)
+    for (ii in seq_len(n)) {
+      if (verbose) mdebugf("%sNode #%d of %d ...", verbose_prefix, ii, n)
+      user_ii <- user[ii]
+      if (!is.null(user_ii) && user_ii == "*") user_ii <- NULL
+      options <- makeNode(workers[[ii]], port = port, user = user_ii, ..., rank = ii, action = "options", verbose = verbose)
+      stop_if_not(inherits(options, "makeNodePSOCKOptions"))
+      nodeOptions[[ii]] <- options
+    }
+    nodeOptions
   }
+  if (verbose) mdebugf("%sGetting setup options for %d cluster nodes ...", verbose_prefix, n)
+  nodeOptions <- get_node_options(port, ...)
   if (verbose) mdebugf("%sGetting setup options for %d cluster nodes ... done", verbose_prefix, n)
 
   ## Is a 'parallel' setup strategy requested and possible?
@@ -360,6 +366,47 @@ makeClusterPSOCK <- function(workers, makeNode = makeNodePSOCK, port = c("auto",
       mstr(options)
     }
     port <- options[["port"]]
+
+    ## FIXME: Add argument, option, environment variable for this
+
+    ## Start listening (retrying with a new port on collision) and start workers.
+    if (verbose) mdebugf("%sStarting PSOCK main server", verbose_prefix)
+    socket <- NULL
+    on.exit(if (!is.null(socket)) close(socket), add = TRUE)
+    port_used <- port
+    for (kk in seq_len(tries)) {
+      if (verbose) {
+        mdebugf("%sattempt #%d of %d (port %d)", verbose_prefix, kk, tries, port)
+      }
+      res <- tryCatch({
+        serverSocket(port = port)
+      }, error = identity)
+      if (!inherits(res, "error")) {
+        socket <- res
+        break
+      }
+      if (kk == tries) stop(res)
+      if (verbose) mdebug(conditionMessage(res))
+      next_port <- freePort(port_org, default = NA_integer_)
+      if (is.na(next_port)) stop(res)
+      port <- next_port
+    }
+
+    ## If a retry bound a different port, rebuild options for all nodes
+    ## because each launch command embeds the port and a fresh PID file path.
+    if (port != port_used) {
+      if (verbose) {
+        mdebugf("%sGetting setup options for %d cluster nodes on port %d ...",
+                verbose_prefix, n, port)
+      }
+      nodeOptions <- get_node_options(port, ...)
+      if (verbose) {
+        mdebugf("%sGetting setup options for %d cluster nodes on port %d ... done",
+                verbose_prefix, n, port)
+      }
+      options <- nodeOptions[[1]]
+    }
+
     connectTimeout <- options[["connectTimeout"]]
     timeout <- options[["timeout"]]
     useXDR <- options[["useXDR"]]
@@ -375,13 +422,6 @@ makeClusterPSOCK <- function(workers, makeNode = makeNodePSOCK, port = c("auto",
       mdebugf("%sSystem call to launch all workers:", verbose_prefix)
       mdebugf("%s%s", verbose_prefix, cmds)
     }
-
-    ## FIXME: Add argument, option, environment variable for this
-
-    ## Start listening and start workers.
-    if (verbose) mdebugf("%sStarting PSOCK main server", verbose_prefix)
-    socket <- serverSocket(port = port)
-    on.exit(if (!is.null(socket)) close(socket), add = TRUE)
 
     assert_system_is_supported()
 
