@@ -1,4 +1,4 @@
-# chms (7.2)
+# chms (7.3)
 
 * GitHub: <https://github.com/statcan/chms>
 * Email: <mailto:joel.barnes@statcan.gc.ca>
@@ -15,7 +15,7 @@ Run `revdepcheck::revdep_details(, "chms")` for more info
        All declared Imports should be used.
      ```
 
-# COTAN (2.12.1)
+# COTAN (2.14.0)
 
 * GitHub: <https://github.com/seriph78/COTAN>
 * Email: <mailto:silvia.galfre@di.unipi.it>
@@ -52,7 +52,7 @@ Run `revdepcheck::revdep_details(, "flexstanr")` for more info
      message which cannot be suppressed: see ?packageStartupMessage.
      ```
 
-# future.batchtools (0.30.0)
+# future.batchtools (0.32.0)
 
 * GitHub: <https://github.com/futureverse/future.batchtools>
 * Email: <mailto:henrikb@braju.com>
@@ -68,7 +68,76 @@ Run `revdepcheck::revdep_details(, "future.batchtools")` for more info
        ‘.future-set-during-startup’
      ```
 
-# InPAS (2.20.0)
+# GSVA (3.0.11)
+
+* GitHub: <https://github.com/rcastelo/GSVA>
+* Email: <mailto:robert.castelo@upf.edu>
+
+Run `revdepcheck::revdep_details(, "GSVA")` for more info
+
+## In both
+
+*   checking examples ... ERROR
+     ```
+     ...
+     ℹ Reading the metadata of '/scratch/hb/RtmpkHjFIm/working_dir/RtmpE0occA/file204d9632341b21.h5'
+     ℹ Restored a SummarizedExperiment object with 10 rows and 30 columns
+     > 
+     > ## check that the loaded ranks provide the
+     > ## same scores as the original ranks
+     > loaded_es <- gsvaColScores(loaded_gsvacolranks)
+     ℹ GSVA version 3.0.11
+     ℹ GSVA dense (classical) algorithm
+     ℹ Maximum available memory of the job (90%): 43.200 GiB
+     ℹ Calculations with on-disk input data loaded in main memory fit in the maximum available main memory
+     ℹ Loading input expression data into main memory
+     ✔ Calculations finished
+     > identical(es, loaded_es)
+     [1] TRUE
+     > 
+     > ## the same using Apache Parquet files
+     > if (requireNamespace("arrow", quietly=TRUE)) {
+     +     ranksfile <- tempfile(fileext=".parquet")
+     +     saveParquetGSVA(gsvacolranks, ranksfile)
+     +     loaded_gsvacolranks <- loadParquetGSVA(ranksfile)
+     +     loaded_es <- gsvaColScores(loaded_gsvacolranks)
+     +     all.equal(es, loaded_es, check.attributes=FALSE)
+     + }
+     Error: NotImplemented: Support for codec 'zstd' not built
+     Execution halted
+     ```
+
+*   checking tests ...
+     ```
+     ...
+       
+       ERROR in test_parquetduckdbbackend: Error : NotImplemented: Support for codec 'zstd' not built
+       ERROR in test_parquetreplacefile: Error : NotImplemented: Support for codec 'zstd' not built
+       ERROR in test_parquetserialization: Error : NotImplemented: Support for codec 'zstd' not built
+       ERROR in test_serializationpaths: Error : NotImplemented: Support for codec 'zstd' not built
+       ERROR in test_serializationscoresandeset: Error : NotImplemented: Support for codec 'zstd' not built
+       
+       Test files with failing tests
+       
+          test_mapReduce.R 
+            test_mapReduceParquet 
+            test_mapReduceRedo 
+            test_mapReduceScoresOutput 
+       
+          test_serialization.R 
+            test_parquetduckdbbackend 
+            test_parquetreplacefile 
+            test_parquetserialization 
+            test_serializationpaths 
+            test_serializationscoresandeset 
+       
+       
+       Error in BiocGenerics:::testPackage("GSVA") : 
+         unit tests failed for package GSVA
+       Execution halted
+     ```
+
+# InPAS (2.22.0)
 
 * Email: <mailto:jou@morgridge.org>
 
@@ -76,32 +145,10 @@ Run `revdepcheck::revdep_details(, "InPAS")` for more info
 
 ## In both
 
-*   checking dependencies in R code ... NOTE
-     ```
-     There are ::: calls to the package's namespace in its code. A package
-       almost never needs to use ::: for its own objects:
-       ‘adjust_distalCPs’ ‘adjust_proximalCPs’ ‘adjust_proximalCPsByNBC’
-       ‘adjust_proximalCPsByPWM’ ‘calculate_mse’ ‘find_valleyBySpline’
-       ‘get_PAscore’ ‘get_PAscore2’ ‘remove_convergentUTR3s’
-       ‘search_distalCPs’ ‘search_proximalCPs’
-     ```
-
 *   checking Rd metadata ... NOTE
      ```
      Invalid package aliases in Rd file 'InPAS.Rd':
        ‘-package’
-     ```
-
-*   checking Rd \usage sections ... NOTE
-     ```
-     Documented arguments not in \usage in Rd file 'get_UTR3TotalCov.Rd':
-       ‘gcCompensationensation’
-     
-     Functions with \usage entries need to have the appropriate \alias
-     entries, and all their arguments documented.
-     The \usage entries must correspond to syntactically valid R code.
-     See chapter ‘Writing R documentation files’ in the ‘Writing R
-     Extensions’ manual.
      ```
 
 # mappp (1.0.0)
@@ -136,7 +183,7 @@ Run `revdepcheck::revdep_details(, "NCC")` for more info
        All declared Imports should be used.
      ```
 
-# scruff (1.30.0)
+# scruff (1.32.0)
 
 * GitHub: <https://github.com/campbio/scruff>
 * Email: <mailto:zhe@bu.edu>
@@ -183,8 +230,8 @@ Run `revdepcheck::revdep_details(, "scruff")` for more info
 *   checking for non-standard things in the check directory ... NOTE
      ```
      Found the following files/directories:
-       ‘20261031_051610_10X_QC_sce.rda’
-       ‘20261031_051610__10x_bamqc_filtered.tsv’ ‘Demultiplex’
+       ‘20261221_075645_10X_QC_sce.rda’
+       ‘20261221_075645__10x_bamqc_filtered.tsv’ ‘Demultiplex’
      ```
 
 # streetscape (1.0.5)

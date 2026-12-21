@@ -58,19 +58,30 @@ revdep/run.R --rm proffer  # requires 'RProtoBuf' -> ProtoBuf library
 ## on the PATH /2026-03-13 
 revdep/run.R --rm iscream
 
-
-## Too many threads /2026-04-16
+## Too many threads
 pkgs_threads=(COTAN)
-revdep/run.R --rm "${pkgs_threads[@]}"
+if [[ ${#pkgs_threads[@]} -gt 0 ]]; then
+    revdep/run.R --rm "${pkgs_threads[@]}"
+fi
+
+## Too many cores due to detectCores
+pkgs_detectCores=()
+if [[ ${#pkgs_detectCores[@]} -gt 0 ]]; then
+    revdep/run.R --rm "${pkgs_detectCores[@]}"
+fi
 
 ## Too many cores /2026-04-16
 ## FIXME: Some of these package should be moved to 'pkgs_treads'
 pkgs_cores=(gtfs2emis gtfs2gps rtemis simIDM)
-revdep/run.R --rm "${pkgs_cores[@]}"
+if [[ ${#pkgs_cores[@]} -gt 0 ]]; then
+    revdep/run.R --rm "${pkgs_cores[@]}"
+fi
 
 ## Requires sequential processing due to clashes, e.g. port and cache
-pkgs_seq=(aramappings SimDesign TSEAL) # /2026-04-16
-revdep/run.R --rm "${pkgs_seq[@]}"
+pkgs_seq=(aramappings SimDesign TSEAL)
+if [[ ${#pkgs_seq[@]} -gt 0 ]]; then
+    revdep/run.R --rm "${pkgs_seq[@]}"
+fi
 
 ## Run revdep check
 revdep/run.R
@@ -79,14 +90,20 @@ revdep/run.R
 ## ---------------------------------------------------------------------
 ## Phase 2
 ## ---------------------------------------------------------------------
-## Set: Too many threads
-revdep/run.R --add "${pkgs_threads[@]}"
-OMP_NUM_THREADS=4 revdep/run.R
-
 ## Set: Too many cores
-revdep/run.R --add "${pkgs_cores[@]}"
-OMP_NUM_THREADS=4 NSLOTS=4 revdep/run.R
+if [[ ${#pkgs_cores[@]} -gt 0 ]]; then
+    revdep/run.R --add "${pkgs_cores[@]}"
+    OMP_NUM_THREADS=4 NSLOTS=4 revdep/run.R
+fi    
+
+## Set: Too many threads
+if [[ ${#pkgs_threads[@]} -gt 0 ]]; then
+    revdep/run.R --add "${pkgs_threads[@]}"
+    OMP_NUM_THREADS=4 revdep/run.R
+fi
 
 ## Sequential
 revdep/run.R --add "${pkgs_seq[@]}"
-NSLOTS=1 revdep/run.R
+if [[ ${#pkgs_seq[@]} -gt 0 ]]; then
+    R_REVDEPCHECK_NUM_WORKERS=1 NSLOTS=1 revdep/run.R
+fi
