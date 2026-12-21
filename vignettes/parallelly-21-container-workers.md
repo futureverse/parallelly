@@ -24,7 +24,7 @@ containers, e.g. Docker (<https://www.docker.com/>), Apptainer
 ## Example: Two parallel workers running in Docker
 
 This example sets up two parallel workers running Docker image
-'rocker/r-ver:4.6.1' (<https://hub.docker.com/r/rocker/r-ver>).
+'rocker/r-ver:4.6.2' (<https://hub.docker.com/r/rocker/r-ver>).
 
 ```r
 library(parallelly)
@@ -32,7 +32,7 @@ cl <- makeClusterPSOCK(
   rep("localhost", times = 2L),
   ## Launch Rscript inside Linux container via Docker
   rscript = c(
-    "docker", "run", "--net=host", "rocker/r-ver:4.6.1",
+    "docker", "run", "--net=host", "rocker/r-ver:4.6.2",
     "Rscript"
   ),
   ## IMPORTANT: Because Docker runs inside a virtual machine (VM) on macOS
@@ -43,15 +43,15 @@ cl <- makeClusterPSOCK(
   master = if (.Platform$OS.type == "unix") NULL else "host.docker.internal",
 )
 print(cl)
-#> Socket cluster with 2 nodes on host 'localhost' (R version 4.6.1
-#> (2026-06-24), platform x86_64-pc-linux-gnu)
+#> Socket cluster with 2 nodes on host 'localhost' (R version 4.6.2
+#> (2026-10-29), platform x86_64-pc-linux-gnu)
 ```
 
 
 ## Example: Two parallel workers running in Apptainer
 
 This example shows how to set up two parallel workers running Docker
-image 'rocker/r-ver:4.6.1' (<https://hub.docker.com/r/rocker/r-ver>)
+image 'rocker/r-ver:4.6.2' (<https://hub.docker.com/r/rocker/r-ver>)
 via Apptainer (<https://apptainer.org/>).
 
 ```r
@@ -60,20 +60,20 @@ cl <- makeClusterPSOCK(
   rep("localhost", times = 2L),
   ## Launch Rscript inside Linux container via Apptainer
   rscript = c(
-    "apptainer", "exec", "docker://rocker/r-ver:4.6.1",
+    "apptainer", "exec", "docker://rocker/r-ver:4.6.2",
     "Rscript"
   )
 )
 print(cl)
-#> Socket cluster with 2 nodes on host 'localhost' (R version 4.6.1
-#> (2026-06-24), platform x86_64-pc-linux-gnu)
+#> Socket cluster with 2 nodes on host 'localhost' (R version 4.6.2
+#> (2026-10-29), platform x86_64-pc-linux-gnu)
 ```
 
 
 ## Example: Two parallel workers running in udocker
 
 This example shows how to set up two parallel workers running Docker
-image 'rocker/r-ver:4.6.1' (<https://hub.docker.com/r/rocker/r-ver>)
+image 'rocker/r-ver:4.6.2' (<https://hub.docker.com/r/rocker/r-ver>)
 via udocker (<https://indigo-dc.github.io/udocker/>).
 
 ```r
@@ -82,11 +82,11 @@ cl <- makeClusterPSOCK(
   rep("localhost", times = 2L),
   ## Launch Rscript inside Linux container via Docker
   rscript = c(
-    "udocker", "--quiet", "run", "rocker/r-ver:4.6.1",
+    "udocker", "--quiet", "run", "rocker/r-ver:4.6.2",
     "Rscript"
   )
 )
 print(cl)
-#> Socket cluster with 2 nodes on host 'localhost' (R version 4.6.1
-#> (2026-06-24), platform x86_64-pc-linux-gnu)
+#> Socket cluster with 2 nodes on host 'localhost' (R version 4.6.2
+#> (2026-10-29), platform x86_64-pc-linux-gnu)
 ```

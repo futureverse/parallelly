@@ -87,17 +87,17 @@ Step 1: Generate public-private SSH keys locally
 
 ```sh
 {ally@local}$ ssh-keygen
-Generating public/private rsa key pair.
-Enter file in which to save the key (/home/ally/.ssh/id_rsa): 
+Generating public/private ed25519 key pair.
+Enter file in which to save the key (/home/ally/.ssh/id_ed25519): 
 Created directory '/home/ally/.ssh'.
 Enter passphrase (empty for no passphrase): 
 Enter same passphrase again: 
-Your identification has been saved in /home/ally/.ssh/id_rsa
-Your public key has been saved in /home/ally/.ssh/id_rsa.pub
+Your identification has been saved in /home/ally/.ssh/id_ed25519
+Your public key has been saved in /home/ally/.ssh/id_ed25519.pub
 The key fingerprint is:
 SHA256:Sx48uXZTUL12SKKUzWB77e/Pm3TifqrDIbOnJ0pEWHY ally@local
 The key's randomart image is:
-+---[RSA 3072]----+
++--[ED25519 256]--+
 |        o E=..   |
 |       + ooo+.o  |
 |      . ..o..o.o |
@@ -115,7 +115,7 @@ Step 2: Copy the public SSH key to the other machine
 
 ```sh
 {ally@local}$ ssh-copy-id alice@n1.remote.org
-/usr/bin/ssh-copy-id: INFO: Source of key(s) to be installed: "/home/ally/.ssh/id_rsa.pub"
+/usr/bin/ssh-copy-id: INFO: Source of key(s) to be installed: "/home/ally/.ssh/id_ed25519.pub"
 /usr/bin/ssh-copy-id: INFO: attempting to log in with the new key(s), to filter out any that are already installed
 /usr/bin/ssh-copy-id: INFO: 1 key(s) remain to be installed -- if you are prompted now it is to install the new keys
 alice@n1.remote.org:s password: *************
@@ -155,7 +155,7 @@ To verify that R is installed on the other machine, SSH to the machine and call 
 ```sh
 {ally@local}$ ssh alice@n1.remote.org
 {alice@n1}$ Rscript --version
-Rscript (R) version 4.6.1 (2026-06-24)
+Rscript (R) version 4.6.2 (2026-10-29)
 ```
 
 If you get:
@@ -178,7 +178,7 @@ R version in a single call:
 
 ```sh
 {ally@local}$ ssh alice@n1.remote.org Rscript --version
-Rscript (R) version 4.6.1 (2026-06-24)
+Rscript (R) version 4.6.2 (2026-10-29)
 {ally@local}$
 ```
 
@@ -191,8 +191,8 @@ from within R with the **parallelly** package using:
 library(parallelly)
 cl <- makeClusterPSOCK("n1.remote.org", user = "alice")
 print(cl)
-#> Socket cluster with 1 node on host 'n1.remote.org' (R version 4.6.1
-#> (2026-06-24), platform x86_64-pc-linux-gnu)
+#> Socket cluster with 1 node on host 'n1.remote.org' (R version 4.6.2
+#> (2026-10-29), platform x86_64-pc-linux-gnu)
 parallel::stopCluster(cl)
 ```
 
@@ -306,8 +306,8 @@ library(parallelly)
 workers <- c("n1.remote.org", "n1.remote.org")
 cl <- makeClusterPSOCK(workers, user = "alice")
 print(cl)
-#> Socket cluster with 2 nodes are on host 'n1.remote.org' (R version 4.6.1
-#> (2026-06-24), platform x86_64-pc-linux-gnu)
+#> Socket cluster with 2 nodes are on host 'n1.remote.org' (R version 4.6.2
+#> (2026-10-29), platform x86_64-pc-linux-gnu)
 ```
 
 _Comment_: In the **parallel** package, a parallel worker is referred
@@ -353,8 +353,8 @@ workers <- c("n1.remote.org", "n2.remote.org")
 cl <- makeClusterPSOCK(workers, user = "alice")
 print(cl)
 #> Socket cluster with 2 nodes where 1 node is on host 'n1.remote.org'
-#> (R version 4.6.1 (2026-06-24), platform x86_64-pc-linux-gnu)
-#> 1 node is on host 'n2.remote.org' (R version 4.6.1 (2026-06-24),
+#> (R version 4.6.2 (2026-10-29), platform x86_64-pc-linux-gnu)
+#> 1 node is on host 'n2.remote.org' (R version 4.6.2 (2026-10-29),
 #> platform x86_64-pc-linux-gnu)
 ```
 
@@ -396,8 +396,8 @@ workers <- c("n1.remote.org", "n1.remote.org", "n2.remote.org")
 cl <- makeClusterPSOCK(workers)
 print(cl)
 #> Socket cluster with 3 nodes where 2 nodes are on host 'n1.remote.org'
-#> (R version 4.6.1 (2026-06-24), platform x86_64-pc-linux-gnu)
-#> 1 node is on host 'n2.remote.org' (R version 4.6.1 (2026-06-24),
+#> (R version 4.6.2 (2026-10-29), platform x86_64-pc-linux-gnu)
+#> 1 node is on host 'n2.remote.org' (R version 4.6.2 (2026-10-29),
 #> platform x86_64-pc-linux-gnu)
 ```
 
@@ -425,8 +425,8 @@ library(parallelly)
 workers <- rep("localhost", 4)
 cl_local <- makeClusterPSOCK(workers)
 print(cl_local)
-#> Socket cluster with 4 nodes on host 'localhost' (R version 4.6.1
-#> (2026-06-24), platform x86_64-pc-linux-gnu)
+#> Socket cluster with 4 nodes on host 'localhost' (R version 4.6.2
+#> (2026-10-29), platform x86_64-pc-linux-gnu)
 ```
 
 to launch four local parallel workers. Note how we did not have to
@@ -440,8 +440,8 @@ library(parallelly)
 workers <- rep("n1.remote.org", 4)
 cl_remote <- makeClusterPSOCK(workers, user = "alice")
 print(cl_remote)
-#> Socket cluster with 4 nodes on host 'n1.remote.org' (R version 4.6.1
-#> (2026-06-24), platform x86_64-pc-linux-gnu)
+#> Socket cluster with 4 nodes on host 'n1.remote.org' (R version 4.6.2
+#> (2026-10-29), platform x86_64-pc-linux-gnu)
 ```
 
 At this point, we have two independent clusters of parallel workers:
@@ -452,8 +452,8 @@ cluster using:
 cl <- c(cl_local, cl_remote)
 print(cl)
 #> Socket cluster with 8 nodes where 4 nodes are on host 'localhost'
-#> (R version 4.6.1 (2026-06-24), platform x86_64-pc-linux-gnu)
-#> nodes are on host 'n1.remote.org' (R version 4.6.1 (2026-06-24),
+#> (R version 4.6.2 (2026-10-29), platform x86_64-pc-linux-gnu)
+#> nodes are on host 'n1.remote.org' (R version 4.6.2 (2026-10-29),
 #> platform x86_64-pc-linux-gnu)
 ```
 
@@ -464,7 +464,7 @@ in one single call, as in:
 
 ```sh
 library(parallelly)
-workers <- c(rep("localhost", 4), rep("n1.remote.org", 4)
+workers <- c(rep("localhost", 4), rep("n1.remote.org", 4))
 cl <- makeClusterPSOCK(workers)
 ```
 
