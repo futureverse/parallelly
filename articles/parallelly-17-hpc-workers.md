@@ -116,14 +116,14 @@ allot the slots across 3 machines:
 
 ``` sh
 Information on R:
-Rscript (R) version 4.6.1 (2026-06-24)
+Rscript (R) version 4.6.2 (2026-10-29)
 Running R script:
 Socket cluster with 16 nodes where 10 nodes are on host 'localhost'
-(R version 4.6.1 (2026-06-24), platform x86_64-pc-linux-gnu), 2 
-nodes are on host 'node14' (R version 4.6.1 (2026-06-24), 
+(R version 4.6.2 (2026-10-29), platform x86_64-pc-linux-gnu), 2 
+nodes are on host 'node14' (R version 4.6.2 (2026-10-29), 
 platform x86_64-pc-linux-gnu), 2 nodes are on host 'node15' (R
-version 4.6.1 (2026-06-24), platform x86_64-pc-linux-gnu), 2 nodes
-are on host 'node16' (R version 4.6.1 (2026-06-24), platform 
+version 4.6.2 (2026-10-29), platform x86_64-pc-linux-gnu), 2 nodes
+are on host 'node16' (R version 4.6.2 (2026-10-29), platform 
 x86_64-pc-linux-gnu)
 [1] 671.4629
 ```
@@ -260,13 +260,13 @@ allot the slots across 3 machines:
 
 ``` sh
 Information on R:
-Rscript (R) version 4.6.1 (2026-06-24)
+Rscript (R) version 4.6.2 (2026-10-29)
 Running R script:
 Socket cluster with 8 nodes where 4 nodes are on host ‘localhost’
-(R version 4.6.1 (2026-06-24), platform x86_64-pc-linux-gnu), 3
-nodes are on host ‘node130’ (R version 4.6.1 (2026-06-24), 
+(R version 4.6.2 (2026-10-29), platform x86_64-pc-linux-gnu), 3
+nodes are on host ‘node130’ (R version 4.6.2 (2026-10-29), 
 platform x86_64-pc-linux-gnu), 1 node is on host ‘node16’ (R 
-version 4.6.1 (2026-06-24), platform x86_64-pc-linux-gnu)
+version 4.6.2 (2026-10-29), platform x86_64-pc-linux-gnu)
 [1] 671.4629
 ```
 

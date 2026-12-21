@@ -83,8 +83,8 @@ This example sets up two parallel workers on Linux sandboxed using
 `## Launch two parallel workers inside a Bubblewrap sandbox`\
 `cl`` ``<-`` `[`makeClusterPSOCK`](https://parallelly.futureverse.org/reference/makeClusterPSOCK.md)`(``2L``, rscript ``=`` ``bwrap_sandbox``(``"*"``)``)`\
 [`print`](https://rdrr.io/r/base/print.html)`(``cl``)`\
-`#> Socket cluster with 2 nodes on host 'localhost' (R version 4.6.1`\
-`#> (2026-06-24), platform x86_64-pc-linux-gnu)`\
+`#> Socket cluster with 2 nodes on host 'localhost' (R version 4.6.2`\
+`#> (2026-10-29), platform x86_64-pc-linux-gnu)`\
 \
 `host_user`` ``<-`` `[`Sys.info`](https://rdrr.io/r/base/Sys.info.html)`(``)``[[``"user"``]``]`\
 `host_user`\

@@ -20,8 +20,8 @@ shut down the cluster.
 \
 `cl`` ``<-`` `[`makeClusterPSOCK`](https://parallelly.futureverse.org/reference/makeClusterPSOCK.md)`(``2``)`\
 [`print`](https://rdrr.io/r/base/print.html)`(``cl``)`\
-`#> Socket cluster with 2 nodes on host 'localhost' (R version 4.6.1`\
-`#> (2026-06-24), platform x86_64-pc-linux-gnu)`\
+`#> Socket cluster with 2 nodes on host 'localhost' (R version 4.6.2`\
+`#> (2026-10-29), platform x86_64-pc-linux-gnu)`\
 \
 `y`` ``<-`` `[`parLapply`](https://rdrr.io/r/parallel/clusterApply.html)`(``cl``, X ``=`` ``1``:``100``, fun ``=`` ``sqrt``)`\
 `y`` ``<-`` `[`unlist`](https://rdrr.io/r/base/unlist.html)`(``y``)`\
@@ -57,5 +57,5 @@ For example,
 [`library`](https://rdrr.io/r/base/library.html)`(`[`parallelly`](https://parallelly.futureverse.org)`)`\
 `cl`` ``<-`` `[`makeClusterPSOCK`](https://parallelly.futureverse.org/reference/makeClusterPSOCK.md)`(`[`availableCores`](https://parallelly.futureverse.org/reference/availableCores.md)`(``)``)`\
 [`print`](https://rdrr.io/r/base/print.html)`(``cl``)`\
-`#> Socket cluster with 8 nodes on host 'localhost' (R version 4.6.1`\
-`#> (2026-06-24), platform x86_64-pc-linux-gnu)`
+`#> Socket cluster with 8 nodes on host 'localhost' (R version 4.6.2`\
+`#> (2026-10-29), platform x86_64-pc-linux-gnu)`
