@@ -1,6 +1,29 @@
 # Version (development version)
 
- * ...
+## Bug Fixes
+
+ * The finalizer of an automatically stopped cluster
+   (`autoStopCluster()` and `makeClusterPSOCK(..., autoStop = TRUE)`)
+   could stop already stopped cluster nodes as well as close unrelated
+   connections opened afterward.
+
+ * `isNodeAlive()` now reports zombie processes on Linux as not alive.
+   This scenario happens on R-universe, which tests the package in a
+   Linux container.
+
+ * `isPortFree()` and `freePort()` no longer leak a file descriptor each
+   time they probe a port that is in use.
+
+## Deprecated and Defunct
+
+ * Calling `future::availableCores()`, `future::availableWorkers()`,
+   `future::makeClusterPSOCK()`, or `future::supportsMulticore()` now
+   produces a defunct error, instead of a deprecation warning, when
+   `R CMD check` is run on a newer version of a CRAN package that is
+   known to call them. The current CRAN versions of those packages
+   still only produce a deprecation warning. This prevents a new
+   version from being released before such calls have been replaced
+   with the identical **parallelly** functions.
 
 
 # Version 1.50.0 [2026-10-31]

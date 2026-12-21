@@ -226,7 +226,7 @@ variable \env{R_FUTURE_AVAILABLECORES_FALLBACK=1} is the same as setting
 \env{R_PARALLELLY_AVAILABLECORES_FALLBACK=1}.
 
 \describe{
-\item{\code{parallelly.future.reexports}:}{(character string) Controls whether a deprecation warning should be produced when \code{future::availableCores()}, \code{future::availableWorkers()}, \code{future::makeClusterPSOCK()}, or \code{future::supportsMulticore()} are called. If \code{"deprecated"} (default), a warning is produced. If \code{"defunct"}, an error is produced. If \code{"ignore"}, no warning or error is produced.}
+\item{\code{parallelly.future.reexports}:}{(character string) Controls whether a deprecation warning should be produced when \code{future::availableCores()}, \code{future::availableWorkers()}, \code{future::makeClusterPSOCK()}, or \code{future::supportsMulticore()} are called. If \code{"deprecated"} (default), a warning is produced. If \code{"defunct"}, an error is produced. If \code{"ignore"}, no warning or error is produced. If not set, a warning is produced, except when \verb{R CMD check} is run on a newer version of a CRAN package that is known to call any of these functions; then an error is produced, so that the problem is fixed before the next release.}
 }
 }
 

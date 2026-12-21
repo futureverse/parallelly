@@ -80,7 +80,7 @@ Run `revdepcheck::revdep_details(, "GSVA")` for more info
 *   checking examples ... ERROR
      ```
      ...
-     ℹ Reading the metadata of '/scratch/hb/RtmpWggRrA/working_dir/Rtmp5EAOEJ/file2ad4b216795d3.h5'
+     ℹ Reading the metadata of '/scratch/hb/RtmpkHjFIm/working_dir/RtmpE0occA/file204d9632341b21.h5'
      ℹ Restored a SummarizedExperiment object with 10 rows and 30 columns
      > 
      > ## check that the loaded ranks provide the
@@ -230,8 +230,8 @@ Run `revdepcheck::revdep_details(, "scruff")` for more info
 *   checking for non-standard things in the check directory ... NOTE
      ```
      Found the following files/directories:
-       ‘20261221_020905_10X_QC_sce.rda’
-       ‘20261221_020905__10x_bamqc_filtered.tsv’ ‘Demultiplex’
+       ‘20261221_075645_10X_QC_sce.rda’
+       ‘20261221_075645__10x_bamqc_filtered.tsv’ ‘Demultiplex’
      ```
 
 # streetscape (1.0.5)

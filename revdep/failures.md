@@ -26,7 +26,7 @@ Run `revdepcheck::revdep_details(, "dnaEPICO")` for more info
 ...
 
 The downloaded source packages are in
-	‘/scratch/hb/RtmpJnm8pu/downloaded_packages’
+	‘/scratch/hb/Rtmpin24s6/downloaded_packages’
 Error in (function (libdir, packages, quiet, repos)  : 
   all(packages %in% rownames(installed.packages(libdir[1]))) is not TRUE
 In addition: Warning messages:
@@ -56,7 +56,7 @@ In addition: Warning messages:
 ...
 
 The downloaded source packages are in
-	‘/scratch/hb/RtmpJnm8pu/downloaded_packages’
+	‘/scratch/hb/Rtmpin24s6/downloaded_packages’
 Error in (function (libdir, packages, quiet, repos)  : 
   all(packages %in% rownames(installed.packages(libdir[1]))) is not TRUE
 In addition: Warning messages:

@@ -31,6 +31,8 @@ static int test_tcp_port(int port) {
     return 10;
   }
 
+  int res = 0;
+
   // Allow immediate reuse of a port in TIME_WAIT state.
 #ifdef _WIN32
   // TODO:
@@ -38,27 +40,27 @@ static int test_tcp_port(int port) {
 #else
   int enable = 1;
   if (setsockopt(listenfd, SOL_SOCKET, SO_REUSEADDR, &enable, sizeof(int)) < 0) {
-    return 20;
+    res = 20;
   }
 #endif
 
   // Bind the socket to the specific TCP port
-  if (bind(listenfd, (struct sockaddr*)&serv_addr, sizeof(serv_addr)) < 0) {
-    return 30;
+  if (res == 0 && bind(listenfd, (struct sockaddr*)&serv_addr, sizeof(serv_addr)) < 0) {
+    res = 30;
   }
 
-  if (listen(listenfd, 0) < 0) {
-    return 40;
+  if (res == 0 && listen(listenfd, 0) < 0) {
+    res = 40;
   }
 
-
+  // Always close the socket, also on errors, to avoid leaking the file descriptor
 #ifdef _WIN32
   closesocket(listenfd);
 #else
   close(listenfd);
 #endif
   
-  return 0;
+  return res;
 }
 
 

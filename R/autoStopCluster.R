@@ -20,7 +20,6 @@
 #' `cluster` object, is to create the `cluster` object using
 #' `makeClusterPSOCK()` with argument `autoStop = TRUE`.
 #'
-#' @importFrom parallel stopCluster
 #' @importFrom utils capture.output
 #' @export
 autoStopCluster <- function(cl, debug = FALSE) {
@@ -37,12 +36,29 @@ autoStopCluster <- function(cl, debug = FALSE) {
       mdebug_push("Finalizing cluster ...")
       on.exit(mdebug_pop("Finalizing cluster ... done"))
       mprint(e$cluster)
-      try(stopCluster(e$cluster), silent = FALSE)
+      try(stopOpenClusterNodes(e$cluster), silent = FALSE)
     })
   } else {
     reg.finalizer(env, function(e) {
-      try(stopCluster(e$cluster), silent = TRUE)
+      try(stopOpenClusterNodes(e$cluster), silent = TRUE)
     })
   }
   cl
+}
+
+
+## Stops the nodes of a cluster that have not already been stopped.
+#' @importFrom parallel stopCluster
+stopOpenClusterNodes <- function(cl) {
+  open <- vapply(cl, FUN = function(node) {
+    con <- node[["con"]]
+    ## Some types of nodes, e.g. MPI nodes, have no connection
+    is.null(con) || isTRUE(isConnectionValid(con))
+  }, FUN.VALUE = NA)
+
+  if (all(open)) {
+    stopCluster(cl)
+  } else if (any(open)) {
+    stopCluster(cl[open])
+  }
 }
