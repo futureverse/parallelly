@@ -398,4 +398,17 @@ framework, e.g. `plan(cluster, workers = cl)`, because futures are
 evaluated with `mc.cores` set to 1 on parallel workers.
 
 
+# Security considerations
+
+When launching workers on other compute nodes via an HPC job scheduler
+(`rshcmd = "<hpc>"`, `"<srun>"`, `"<qrsh>"`, or `"<pjrsh>"`),
+`revtunnel` defaults to `FALSE` and the workers connect back to the parent
+R process over plain TCP sockets without authentication or encryption.
+In shared environments (for example, shared compute nodes or shared
+cluster networks), this leaves room for eavesdropping, connection
+hijacking, and man-in-the-middle attacks. Only use such setups on trusted
+compute nodes and trusted cluster networks. See
+`help("makeClusterPSOCK", package = "parallelly")` for further details.
+
+
 [future]: https://future.futureverse.org

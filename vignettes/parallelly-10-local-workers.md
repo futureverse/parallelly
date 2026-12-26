@@ -70,3 +70,20 @@ print(cl)
 #> Socket cluster with 8 nodes on host 'localhost' (R version 4.6.2
 #> (2026-10-29), platform x86_64-pc-linux-gnu)
 ```
+
+
+# Security considerations
+
+Both PSOCK clusters (`makeClusterPSOCK()`, `parallel::makePSOCKcluster()`)
+and FORK clusters (`parallel::makeCluster(..., type = "FORK")`,
+`parallel::makeForkCluster()`) communicate between the parent R process
+and the worker processes over unauthenticated, unencrypted TCP socket
+connections. In R, the parent's listening server socket binds to all
+network interfaces (`0.0.0.0` / `INADDR_ANY`) rather than only `localhost`.
+Because no authentication is performed when establishing the connection,
+there is room for eavesdropping, connection hijacking, and
+man-in-the-middle attacks by other users or processes on shared,
+multi-user machines as well as by other hosts on the network unless
+blocked by a host firewall. Only use PSOCK and FORK clusters on trusted
+machines and trusted networks (or firewall the listening port). See
+`help("makeClusterPSOCK", package = "parallelly")` for further details.
