@@ -117,8 +117,9 @@ killNode.RichSOCKnode <- function(x, signal = tools::SIGTERM, timeout = 0.0, ...
       ## We can only assume worker has been terminated if
       ## SIGTERM or SIGKILL was used
       if (signal %in% c(tools::SIGTERM, tools::SIGKILL)) {
-        ## (a) Close socket connection, if it exists
-        if (inherits(x[["con"]], "connection")) {
+        ## (a) Close socket connection, if it exists and is still valid.
+        if (inherits(x[["con"]], "connection") &&
+            isConnectionValid(x[["con"]])) {
           local({
             res <- FALSE
             if (debug) {

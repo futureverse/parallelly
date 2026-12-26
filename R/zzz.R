@@ -68,6 +68,9 @@
 
   registerClusterTypes()
 
+  ## Protect against closing and writing to connections of others
+  registerNodeMethods()
+
   ## R CMD build
   register_vignette_engine_during_build_only(pkgname)
 }
