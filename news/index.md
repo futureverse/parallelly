@@ -10,6 +10,15 @@
   stopped cluster nodes as well as close unrelated connections opened
   afterward.
 
+- [`killNode()`](https://parallelly.futureverse.org/reference/killNode.md)
+  on a cluster node whose connection was already closed could close an
+  unrelated connection opened afterward. Similarly, calling
+  [`parallel::stopCluster()`](https://rdrr.io/r/parallel/makeCluster.html)
+  on an already stopped cluster created by
+  [`makeClusterPSOCK()`](https://parallelly.futureverse.org/reference/makeClusterPSOCK.md)
+  could write to, and close, such a connection. This happened because R
+  reuses the indices of closed connections.
+
 - [`isNodeAlive()`](https://parallelly.futureverse.org/reference/isNodeAlive.md)
   now reports zombie processes on Linux as not alive. This scenario
   happens on R-universe, which tests the package in a Linux container.
