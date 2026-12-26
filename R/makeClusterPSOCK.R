@@ -172,6 +172,57 @@
 #' e.g. `plan(cluster, workers = cl)`, because futures are evaluated
 #' with `mc.cores` set to one on parallel workers.
 #'
+#' @section Security considerations:
+#' Communication between the parent \R process and cluster workers in both
+#' PSOCK clusters (created by `makeClusterPSOCK()` or
+#' [parallel::makePSOCKcluster()]) and FORK clusters (created by
+#' `parallel::makeCluster(..., type = "FORK")` or
+#' [parallel::makeForkCluster()]) takes place over plain TCP socket
+#' connections without authentication or encryption. When setting up a
+#' cluster, the parent process listens on the specified `port` and accepts
+#' the incoming socket connection without authenticating the connecting
+#' worker process. Likewise, workers connect back to the parent and execute
+#' serialized \R expressions without verifying the parent's identity.
+#'
+#' Importantly, \R's listening server socket (`serverSocket()` and
+#' `socketConnection(..., server = TRUE)`) binds to all network interfaces
+#' (`0.0.0.0` / `INADDR_ANY`), not only loopback `localhost`. As a result,
+#' the listening port is exposed not only to other local users on the same
+#' machine, but also to other hosts on the network unless blocked by a host
+#' firewall.
+#'
+#' In shared or untrusted environments (for example, multi-user machines,
+#' shared compute nodes, or untrusted networks), this lack of authentication
+#' and encryption leaves room for eavesdropping, connection hijacking, and
+#' man-in-the-middle attacks. For instance, another user or process on the
+#' same machine or network can connect to the listening port before the
+#' intended worker does, impersonate a worker or parent process, or intercept
+#' and tamper with serialized \R objects exchanged over the socket.
+#'
+#' Note that when launching remote workers via SSH with reverse tunneling
+#' (`revtunnel = TRUE`, the default for SSH), SSH authenticates the remote
+#' login and encrypts traffic between the local and remote machines, which
+#' protects the communication across the network. However, the parent's
+#' listening socket on `0.0.0.0` (`INADDR_ANY`) remains unauthenticated and
+#' reachable across the network unless blocked by a host firewall, and the
+#' reverse-tunnel endpoint on the remote machine is an unauthenticated
+#' `localhost` TCP port that other local users on that remote machine could
+#' potentially access. When `revtunnel = FALSE` (for example, when
+#' connecting directly across a LAN or via an HPC job scheduler), all
+#' parent-worker socket traffic crosses the network unencrypted and
+#' unauthenticated.
+#'
+#' Therefore, only use PSOCK and FORK clusters on trusted machines and
+#' trusted networks, configure a host firewall to block external access to
+#' the listening port when remote direct connections are not needed, and
+#' avoid `revtunnel = FALSE` over untrusted networks. On Windows, or when
+#' using `setup_strategy = "parallel"` (the default for local homogeneous
+#' workers in R (>= 4.0.0)), keeping `connectTimeout` reasonably short
+#' limits the window during which the parent accepts incoming connections;
+#' under `setup_strategy = "sequential"` on Unix and macOS (including all
+#' remote and HPC workers), `connectTimeout` does not trigger until
+#' `timeout` expires (see section `Connection timeout` below).
+#'
 #' @example incl/makeClusterPSOCK.R
 #'
 #' @aliases RPSOCK

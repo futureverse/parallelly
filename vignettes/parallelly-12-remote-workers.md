@@ -612,3 +612,28 @@ cl <- makeClusterPSOCK(workers, rscript_sh = "cmd")
 
 That argument specifies that the parallel R workers should be launched
 on the remote machines via MS Windows' `cmd.exe` shell.
+
+
+# Security considerations
+
+When launching remote PSOCK workers over SSH, SSH authenticates the
+remote login and encrypts traffic between the local and remote machines
+(including socket traffic forwarded through the reverse SSH tunnel when
+`revtunnel = TRUE`, the default for SSH). However, the underlying R
+socket connections perform no authentication or encryption of their own:
+
+* The parent's listening server socket binds to all network interfaces
+  (`0.0.0.0` / `INADDR_ANY`), exposing the unauthenticated port to other
+  local users and, unless blocked by a host firewall, to other hosts on
+  the network; additionally, at the remote end of a reverse SSH tunnel,
+  the `localhost` TCP endpoint is unauthenticated and accessible to other
+  local users on that remote machine, leaving room for connection
+  hijacking or man-in-the-middle attacks in shared environments.
+* When `revtunnel = FALSE`, the parent-worker TCP socket connection travels
+  directly across the network without authentication or encryption,
+  exposing it to eavesdropping and man-in-the-middle attacks on untrusted
+  networks.
+
+Only set up PSOCK clusters across trusted machines and trusted networks,
+and avoid `revtunnel = FALSE` over untrusted networks. See
+`help("makeClusterPSOCK", package = "parallelly")` for further details.

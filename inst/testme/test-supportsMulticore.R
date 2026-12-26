@@ -77,4 +77,35 @@ options(parallelly.supportsMulticore.unstable = NULL)
 message("- supportsMulticoreAndRStudio() ... DONE")
 
 
+message("- Documentation mentions security considerations for PSOCK and FORK clusters ...")
+use_local_man <- utils::file_test("-d", "man") &&
+  utils::file_test("-f", "DESCRIPTION") &&
+  identical(unname(read.dcf("DESCRIPTION", fields = "Package")[1L, 1L]), "parallelly")
+db <- if (use_local_man) tools::Rd_db(dir = ".") else tools::Rd_db("parallelly")
+for (name in c("makeClusterPSOCK.Rd", "supportsMulticore.Rd")) {
+  rd <- db[[name]]
+  stopifnot(!is.null(rd))
+  issues <- tools::checkRd(rd)
+  if (length(issues) > 0L) stop(paste(issues, collapse = "\n"))
+  txt <- paste(utils::capture.output(
+    tools::Rd2txt(rd, options = list(underline_titles = FALSE))
+  ), collapse = "\n")
+  stopifnot(
+    grepl("Security", txt, ignore.case = TRUE),
+    grepl("authentication", txt, ignore.case = TRUE),
+    grepl("man-in-the-middle", txt, ignore.case = TRUE),
+    grepl("INADDR_ANY", txt, fixed = TRUE),
+    grepl("firewall", txt, ignore.case = TRUE),
+    grepl("FORK", txt, fixed = TRUE)
+  )
+  if (name == "makeClusterPSOCK.Rd") {
+    stopifnot(
+      grepl("Connection timeout", txt, fixed = TRUE),
+      grepl("setup_strategy", txt, fixed = TRUE)
+    )
+  }
+}
+message("- Documentation mentions security considerations for PSOCK and FORK clusters ... DONE")
+
+
 message("*** supportsMulticore() ... DONE")

@@ -71,6 +71,20 @@ know the resource available so only the user can tell you when it's
 safe to use."}
 }
 
+\section{Security considerations}{
+
+Forked clusters created via \code{parallel::makeCluster(n, type = "FORK")}
+(or \code{\link[parallel:makeCluster]{parallel::makeForkCluster()}}) communicate between the parent \R
+process and the forked worker processes over unauthenticated,
+unencrypted TCP socket connections. Because \R's listening server socket
+binds to all network interfaces (\code{0.0.0.0} / \code{INADDR_ANY}) and performs
+no authentication when establishing the connection, there is room for
+connection hijacking and man-in-the-middle attacks by other local users
+in shared, multi-user environments, as well as by other hosts on the
+network unless blocked by a host firewall. See \code{\link[=makeClusterPSOCK]{makeClusterPSOCK()}} for
+further details on socket-cluster security considerations.
+}
+
 \examples{
 ## Check whether or not forked processing is supported
 supportsMulticore()
